@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  background: #f6f7f4;
+  color: #17212b;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(15, 118, 110, 0.10), transparent 32rem),
+    linear-gradient(180deg, #f7f8f4 0%, #eef3ef 100%);
+}
+
+input,
+select,
+textarea {
+  outline: none;
+}
+
+.focus-ring {
+  @apply focus-visible:ring-2 focus-visible:ring-campus focus-visible:ring-offset-2;
+}

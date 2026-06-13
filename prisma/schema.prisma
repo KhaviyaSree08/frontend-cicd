@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum RideStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  FULL
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+model User {
+  id          String    @id @default(cuid())
+  name        String
+  email       String    @unique
+  password    String
+  phone       String
+  role        Role      @default(STUDENT)
+  isBlocked   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  rides       Ride[]    @relation("DriverRides")
+  bookings    Booking[] @relation("PassengerBookings")
+  reviewsMade Review[]  @relation("ReviewsMade")
+  reviewsGot  Review[]  @relation("DriverReviews")
+}
+
+model Ride {
+  id             String     @id @default(cuid())
+  driverId       String
+  source         String
+  destination    String
+  rideDate       DateTime
+  rideTime       String
+  availableSeats Int
+  pricePerSeat   Decimal    @db.Decimal(10, 2)
+  vehicleType    String
+  description    String?
+  status         RideStatus @default(ACTIVE)
+  createdAt      DateTime   @default(now())
+  driver         User       @relation("DriverRides", fields: [driverId], references: [id], onDelete: Cascade)
+  bookings       Booking[]
+  reviews        Review[]
+
+  @@index([source, destination, rideDate])
+  @@index([driverId])
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  rideId      String
+  passengerId String
+  status      BookingStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  ride        Ride          @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  passenger   User          @relation("PassengerBookings", fields: [passengerId], references: [id], onDelete: Cascade)
+
+  @@unique([rideId, passengerId])
+  @@index([passengerId])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  rideId     String
+  reviewerId String
+  driverId   String
+  rating     Int
+  comment    String
+  createdAt  DateTime @default(now())
+  ride       Ride     @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  reviewer   User     @relation("ReviewsMade", fields: [reviewerId], references: [id], onDelete: Cascade)
+  driver     User     @relation("DriverReviews", fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@unique([rideId, reviewerId])
+  @@index([driverId])
+}
